@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassRater — Rate Your School Timetable</title>
+    <meta name="description" content="Customize your two-week school timetable, rate classes, and compare your Week 1 and Week 2 schedule vibe.">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <!-- Custom SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 16L12 26l20 10 16.5-8.25V39h3.5V26L32 16zm-12 15.5V40c0 4.4 5.4 8 12 8s12-3.6 12-8v-8.5l-12 6-12-6z' fill='%23fff'/%3E%3Ccircle cx='49' cy='17' r='6' fill='%23f59e0b'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand & Custom SVG Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M32 14L10 25L32 36L50 27V40H54V25L32 14Z" fill="white"/>
+                        <path d="M19 32.5V41.5C19 46.2 24.8 50 32 50C39.2 50 45 46.2 45 41.5V32.5L32 39L19 32.5Z" fill="white" fill-opacity="0.9"/>
+                        <circle cx="50" cy="15" r="6" fill="#FBBF24"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-extrabold text-slate-900 tracking-tight leading-none">ClassRater</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            Week 1 &amp; 2 Edition
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Customize subjects, rate 1–10 &amp; track your Week 1 vs Week 2 vibe</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button id="openCustomSubjectBtn" type="button" class="text-xs sm:text-sm font-semibold text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>New Subject</span>
+                </button>
+                <button id="resetDefaultBtn" type="button" title="Restore your default Week 1 & Week 2 timetable" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="hidden md:inline">Default Schedule</span>
+                </button>
+                <button id="clearAllBtn" type="button" title="Clear all ratings" class="text-xs sm:text-sm font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="hidden md:inline">Clear Ratings</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Top Dashboard Grid: Worst Class, Best Class, and Split Week 1 / Week 2 Schedule Vibe -->
+        <section aria-label="Schedule Summary Dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+            <!-- Worst Rated Class Card (3 cols) -->
+            <div class="lg:col-span-3 bg-gradient-to-br from-rose-500 to-red-600 rounded-2xl p-5 text-white shadow-lg shadow-rose-200/60 relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-black/20 text-rose-50 mb-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Worst Class
+                        </span>
+                        <h2 id="worstClassName" class="text-xl font-extrabold tracking-tight truncate">No ratings yet</h2>
+                        <p id="worstTeacherName" class="text-rose-100 text-xs font-medium mt-0.5 flex items-center gap-1.5 truncate">
+                            <i class="fa-solid fa-chalkboard-user opacity-80"></i>
+                            <span>Rate a class below</span>
+                        </p>
+                    </div>
+                    <div class="w-13 h-13 px-2.5 py-2 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/30 flex flex-col items-center justify-center shrink-0">
+                        <span id="worstScore" class="text-xl font-black leading-none">-</span>
+                        <span class="text-[9px] font-bold uppercase opacity-85 mt-0.5">/ 10</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] text-rose-100">
+                    <span id="worstNote" class="truncate italic">Lowest rated in your schedule</span>
+                </div>
+            </div>
+
+            <!-- Best Rated Class Card (3 cols) -->
+            <div class="lg:col-span-3 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/60 mb-2">
+                            <i class="fa-solid fa-trophy"></i> Best Class
+                        </span>
+                        <h2 id="bestClassName" class="text-xl font-extrabold text-slate-900 tracking-tight truncate">No ratings yet</h2>
+                        <p id="bestTeacherName" class="text-slate-500 text-xs font-medium mt-0.5 flex items-center gap-1.5 truncate">
+                            <i class="fa-solid fa-chalkboard-user text-slate-400"></i>
+                            <span>Rate a class below</span>
+                        </p>
+                    </div>
+                    <div class="w-13 h-13 px-2.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex flex-col items-center justify-center shrink-0">
+                        <span id="bestScore" class="text-xl font-black leading-none">-</span>
+                        <span class="text-[9px] font-bold uppercase opacity-75 mt-0.5">/ 10</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <span id="bestNote" class="truncate italic">Highest rated in your schedule</span>
+                </div>
+            </div>
+
+            <!-- Split Schedule Vibe Card: Week 1 vs Week 2 + Current Day Rating (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col justify-between">
+                <!-- Card Top Header with Day Switcher -->
+                <div class="px-4 sm:px-5 pt-3.5 pb-2.5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800">
+                            <i class="fa-solid fa-sparkles"></i> Schedule Vibe
+                        </span>
+                        <span class="text-xs font-semibold text-slate-500 hidden sm:inline">Week 1 vs Week 2</span>
+                    </div>
+
+                    <!-- Current Day Selector Pills -->
+                    <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200/90 shadow-2xs" role="group" aria-label="Select day for current day rating">
+                        <button type="button" data-day="Monday" class="day-pill px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">Mon</button>
+                        <button type="button" data-day="Tuesday" class="day-pill px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">Tue</button>
+                        <button type="button" data-day="Wednesday" class="day-pill px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">Wed</button>
+                        <button type="button" data-day="Thursday" class="day-pill px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">Thu</button>
+                        <button type="button" data-day="Friday" class="day-pill px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">Fri</button>
+                    </div>
+                </div>
+
+                <!-- Split Halves: Week 1 (Left) | Week 2 (Right) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 flex-1">
+                    <!-- Week 1 Half -->
+                    <div class="p-4 sm:p-5 flex flex-col justify-between bg-gradient-to-b from-indigo-50/30 to-transparent">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Week 1 Vibe
+                                </span>
+                                <span id="w1VibeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Unrated</span>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-2">
+                                <div>
+                                    <span id="w1AvgScore" class="text-2xl sm:text-3xl font-black text-slate-900">-</span>
+                                    <span class="text-xs font-bold text-slate-400">/ 10 week avg</span>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        <span id="w1DayLabel">Wednesday</span>
+                                    </div>
+                                    <div class="text-sm font-extrabold text-indigo-700">
+                                        <span id="w1DayScore">-</span><span class="text-[11px] font-semibold text-slate-400">/10</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100">
+                            <p id="w1DaySummary" class="text-[11px] text-slate-500 truncate">Rate classes to see Week 1 day vibe</p>
+                        </div>
+                    </div>
+
+                    <!-- Week 2 Half -->
+                    <div class="p-4 sm:p-5 flex flex-col justify-between bg-gradient-to-b from-violet-50/30 to-transparent">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-violet-700 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-violet-600"></span> Week 2 Vibe
+                                </span>
+                                <span id="w2VibeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Unrated</span>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-2">
+                                <div>
+                                    <span id="w2AvgScore" class="text-2xl sm:text-3xl font-black text-slate-900">-</span>
+                                    <span class="text-xs font-bold text-slate-400">/ 10 week avg</span>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        <span id="w2DayLabel">Wednesday</span>
+                                    </div>
+                                    <div class="text-sm font-extrabold text-violet-700">
+                                        <span id="w2DayScore">-</span><span class="text-[11px] font-semibold text-slate-400">/10</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100">
+                            <p id="w2DaySummary" class="text-[11px] text-slate-500 truncate">Rate classes to see Week 2 day vibe</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Main Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Rate a Class Form (4 cols) -->
+            <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 lg:sticky lg:top-24">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 id="formTitle" class="text-base font-extrabold text-slate-900">Rate a Class</h3>
+                        <p id="formSubtitle" class="text-xs text-slate-500 mt-0.5">Pick or type any subject — matching stays on this device</p>
+                    </div>
+                    <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer">
+                        Cancel
+                    </button>
+                </div>
+
+                <!-- Quick Subject Pick Chips -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Pick Subject</span>
+                        <button type="button" id="quickAddSubjectLink" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                            + Custom Subject
+                        </button>
+                    </div>
+                    <div id="quickSubjectChips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
+                        <!-- Subject chips injected by JS -->
+                    </div>
+                </div>
+
+                <form id="ratingForm" class="space-y-3.5">
+                    <input type="hidden" id="editId" value="">
+
+                    <!-- Class Name -->
+                    <div>
+                        <label for="className" class="block text-xs font-bold text-slate-700 mb-1">
+                            Class / Subject Name <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+                                <i class="fa-solid fa-book-open text-xs"></i>
+                            </span>
+                            <input type="text" id="className" required autocomplete="off" placeholder="e.g., FRE, french, MATHS, Science"
+                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Teacher Name -->
+                    <div>
+                        <label for="teacherName" class="block text-xs font-bold text-slate-700 mb-1">
+                            Teacher's Name <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+                                <i class="fa-solid fa-user-tie text-xs"></i>
+                            </span>
+                            <input type="text" id="teacherName" required autocomplete="off" placeholder="e.g., Mrs Doneva, Mr Carroll"
+                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Live AI Smart Match Suggestion Banner -->
+                    <div id="liveMatchBanner" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-2.5 transition-all">
+                        <div class="flex items-start gap-2">
+                            <div class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 text-[11px]">
+                                <i class="fa-solid fa-sparkles"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">AI Smart Match</span>
+                                    <button type="button" id="applySuggestionBtn" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline cursor-pointer">
+                                        Snap Name
+                                    </button>
+                                </div>
+                                <p id="liveMatchText" class="text-xs text-slate-700 mt-0.5 leading-snug"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive 1-10 Rating Selector -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700">
+                                Rating (1 = Worst, 10 = Best) <span class="text-rose-500">*</span>
+                            </label>
+                            <span id="selectedRatingBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                5 / 10 — Average
+                            </span>
+                        </div>
+                        <div id="ratingButtonsContainer" class="grid grid-cols-5 gap-1.5" role="group" aria-label="Rating from 1 to 10"></div>
+                        <input type="hidden" id="ratingValue" value="5" required>
+                    </div>
+
+                    <!-- Notes -->
+                    <div>
+                        <label for="classNotes" class="block text-xs font-bold text-slate-700 mb-1">
+                            Notes <span class="text-slate-400 font-normal">(Optional)</span>
+                        </label>
+                        <textarea id="classNotes" rows="2" placeholder="Pop quizzes? Chill teacher? Too much homework?"
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all resize-none"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn"
+                        class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-60 text-white font-bold text-sm rounded-xl shadow-sm shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i id="submitBtnIcon" class="fa-solid fa-sparkles"></i>
+                        <span id="submitBtnText">AI Match &amp; Save Rating</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Column: Tabbed View (Timetable Grid vs Subject Ratings List) (8 cols) -->
+            <section class="lg:col-span-8 space-y-4">
+
+                <!-- View Switcher Tabs -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="tabScheduleBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-xs cursor-pointer">
+                            <i class="fa-solid fa-calendar-week"></i>
+                            <span>Week 1 &amp; 2 Timetable</span>
+                        </button>
+                        <button type="button" id="tabSubjectsBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                            <i class="fa-solid fa-star-half-stroke"></i>
+                            <span>Subjects &amp; Rankings</span>
+                            <span id="subjectCountPill" class="px-1.5 py-0.2 rounded-full text-[11px] bg-slate-200 text-slate-700">15</span>
+                        </button>
+                    </div>
+
+                    <div id="weekToggleGroup" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                        <button type="button" data-week="1" class="week-tab-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-indigo-700 shadow-2xs cursor-pointer">
+                            Week 1
+                        </button>
+                        <button type="button" data-week="2" class="week-tab-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+                            Week 2
+                        </button>
+                        <button type="button" data-week="both" class="week-tab-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+                            Side-by-Side
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 1: Interactive Week 1 & Week 2 Timetable Grid -->
+                <div id="timetableView" class="space-y-4">
+                    <div class="bg-indigo-50/80 border border-indigo-200/80 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-900">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-hand-pointer text-indigo-600"></i>
+                            <span><strong>Customizable Timetable:</strong> Click any class cell to swap its subject, set a Free Period, or rate it directly!</span>
+                        </div>
+                        <button type="button" id="managePeriodsBtn" class="font-bold text-indigo-700 hover:text-indigo-900 underline cursor-pointer">
+                            Edit Period Times
+                        </button>
+                    </div>
+
+                    <div id="timetableGridsContainer" class="space-y-6">
+                        <!-- Week 1 / Week 2 interactive grid injected here -->
+                    </div>
+                </div>
+
+                <!-- TAB 2: Subject Rankings & Customization View -->
+                <div id="subjectsView" class="hidden space-y-4">
+                    <!-- Sort & Filter Bar -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">All Subjects &amp; Teacher Ratings</h3>
+                            <p class="text-xs text-slate-500">Customize subject names, teachers, colors, or rate from 1–10</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <label for="sortSelect" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Sort:</label>
+                            <select id="sortSelect"
+                                class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                                <option value="worst">Worst Rated First</option>
+                                <option value="best">Best Rated First</option>
+                                <option value="unrated_first">Unrated First</option>
+                                <option value="alpha">Alphabetical (A–Z)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="classesList" class="space-y-3">
+                        <!-- Subject cards injected here -->
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal 1: Customize Timetable Slot -->
+    <div id="slotModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <span id="slotModalBadge" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Week 1 • Monday • L1</span>
+                    <h3 class="text-lg font-extrabold text-slate-900 mt-1">Customize Period Slot</h3>
+                </div>
+                <button type="button" id="closeSlotModalBtn" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="slotSubjectSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Assign Subject</label>
+                    <select id="slotSubjectSelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <!-- Options populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <button type="button" id="slotCreateSubjectBtn" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-plus-circle"></i> Create Brand-New Subject
+                    </button>
+                    <button type="button" id="slotQuickRateBtn" class="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-star"></i> Rate Current Subject
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="cancelSlotModalBtn" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+                    <button type="button" id="saveSlotModalBtn" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs cursor-pointer">Save Slot</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Create / Edit Custom Subject -->
+    <div id="subjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 id="subjectModalTitle" class="text-lg font-extrabold text-slate-900">Create Custom Subject</h3>
+                    <p class="text-xs text-slate-500">Customize the subject name, teacher, and timetable color</p>
+                </div>
+                <button type="button" id="closeSubjectModalBtn" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="customSubjectForm" class="space-y-4">
+                <input type="hidden" id="customSubjectId" value="">
+
+                <div>
+                    <label for="customSubjectName" class="block text-xs font-bold text-slate-700 mb-1">Subject Name / Code <span class="text-rose-500">*</span></label>
+                    <input type="text" id="customSubjectName" required placeholder="e.g., COMPUTER SCIENCE, AP Bio, FRE"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="customSubjectTeacher" class="block text-xs font-bold text-slate-700 mb-1">Teacher Name <span class="text-rose-500">*</span></label>
+                    <input type="text" id="customSubjectTeacher" required placeholder="e.g., Ms. Taylor"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="customSubjectRoom" class="block text-xs font-bold text-slate-700 mb-1">Room / Subtitle <span class="text-slate-400 font-normal">(Optional)</span></label>
+                    <input type="text" id="customSubjectRoom" placeholder="e.g., SS G96"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Timetable Card Color</label>
+                    <div id="colorPickerGrid" class="grid grid-cols-7 gap-2">
+                        <!-- Color swatches injected by JS -->
+                    </div>
+                    <input type="hidden" id="customSubjectColor" value="indigo">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" id="cancelSubjectModalBtn" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs cursor-pointer">Save Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Edit Period Times -->
+    <div id="periodsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Customize Period Labels &amp; Times</h3>
+                    <p class="text-xs text-slate-500">Edit period names or bell times for your schedule</p>
+                </div>
+                <button type="button" id="closePeriodsModalBtn" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="periodsEditorList" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+            <div class="flex items-center justify-end gap-2 pt-4 mt-4 border-t border-slate-100">
+                <button type="button" id="cancelPeriodsModalBtn" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+                <button type="button" id="savePeriodsModalBtn" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs cursor-pointer">Save Periods</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100">
+            <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3 text-lg">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="modalTitle" class="text-base font-extrabold text-slate-900">Confirm action?</h3>
+            <p id="modalMessage" class="text-xs text-slate-500 mt-1"></p>
+            <div class="mt-5 flex items-center justify-end gap-2">
+                <button id="modalCancelBtn" type="button" class="px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+                <button id="modalConfirmBtn" type="button" class="px-3.5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastText">Saved!</span>
+        </div>
+    </div>
+
+    <script>
+        // --- Constants & Color Palette ---
+        const STORAGE_KEY = 'class_rater_week12_schedule_v1';
+        const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+        const COLOR_THEMES = {
+            teal:    { label: 'Teal',    bg: 'bg-sky-800',     border: 'border-sky-700',     text: 'text-white', sub: 'text-sky-100',    dot: 'bg-sky-700' },
+            emerald: { label: 'Green',   bg: 'bg-emerald-800', border: 'border-emerald-700', text: 'text-white', sub: 'text-emerald-100',dot: 'bg-emerald-700' },
+            purple:  { label: 'Purple',  bg: 'bg-indigo-800',  border: 'border-indigo-700',  text: 'text-white', sub: 'text-indigo-100', dot: 'bg-indigo-700' },
+            crimson: { label: 'Crimson', bg: 'bg-rose-900',    border: 'border-rose-800',    text: 'text-white', sub: 'text-rose-100',   dot: 'bg-rose-800' },
+            amber:   { label: 'Amber',   bg: 'bg-amber-800',   border: 'border-amber-700',   text: 'text-white', sub: 'text-amber-100',  dot: 'bg-amber-700' },
+            slate:   { label: 'Slate',   bg: 'bg-slate-700',   border: 'border-slate-600',   text: 'text-white', sub: 'text-slate-200',  dot: 'bg-slate-600' },
+            indigo:  { label: 'Blue',    bg: 'bg-blue-800',    border: 'border-blue-700',    text: 'text-white', sub: 'text-blue-100',   dot: 'bg-blue-700' }
+        };
+
+        const DEFAULT_PERIODS = [
+            { id: 'HR', label: 'HR', time: '7:30 AM - 7:40 AM', isBreak: false, spanAllDays: true },
+            { id: 'L1', label: 'L1', time: '7:40 AM - 8:35 AM', isBreak: false },
+            { id: 'L2', label: 'L2', time: '8:35 AM - 9:30 AM', isBreak: false },
+            { id: 'SN', label: 'SN', time: '9:30 AM - 9:50 AM', isBreak: true, breakLabel: 'Snack Break' },
+            { id: 'L3', label: 'L3', time: '9:50 AM - 10:45 AM', isBreak: false },
+            { id: 'L4', label: 'L4', time: '10:45 AM - 11:40 AM', isBreak: false },
+            { id: 'L5', label: 'L5', time: '11:40 AM - 12:35 PM', isBreak: false },
+            { id: 'LN', label: 'LN', time: '12:35 PM - 1:15 PM', isBreak: true, breakLabel: 'Lunch Break' },
+            { id: 'L6', label: 'L6', time: '1:15 PM - 2:10 PM', isBreak: false },
+            { id: 'L7', label: 'L7', time: '2:10 PM - 3:05 PM', isBreak: false }
+        ];
+
+        // Exact 15 subjects & teachers extracted from Week 1 & Week 2 screenshots
+        function createDefaultSubjects() {
+            return [
+                { id: 'sub-hr',      className: 'HOMEROOM', teacherName: 'Ms Ahmed Abdelmoety', room: 'SS G22', color: 'teal',    aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-sci',     className: 'SCIENCE',  teacherName: 'Mr Carroll',          room: '',       color: 'emerald', aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-maths',   className: 'MATHS',    teacherName: 'Mr Potgieter',        room: 'SS G96', color: 'amber',   aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-is',      className: 'I & S',    teacherName: 'Mrs Amir',            room: '',       color: 'crimson', aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-enga',    className: 'ENG A',    teacherName: 'Ms Iqbal',            room: '',       color: 'purple',  aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-fre',     className: 'FRE',      teacherName: 'Mrs Doneva',          room: '',       color: 'amber',   aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-arbb',    className: 'ARB B',    teacherName: 'Mrs Irshaid',         room: '',       color: 'amber',   aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-phe',     className: 'PHE',      teacherName: 'Ms Higginbotham',     room: '',       color: 'emerald', aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-dd',      className: 'DD',       teacherName: 'Mr Brophy',           room: '',       color: 'purple',  aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-drama',   className: 'DRAMA',    teacherName: 'Ms Hedley',           room: '',       color: 'purple',  aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-music',   className: 'MUSIC',    teacherName: 'Ms Avila',            room: '',       color: 'purple',  aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-vart',    className: 'VART',     teacherName: 'Mrs Duncan',          room: '',       color: 'purple',  aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-islamic', className: 'ISLAMIC',  teacherName: 'Mohamed Alameldin',   room: '',       color: 'slate',   aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-pd',      className: 'PD',       teacherName: 'Ms Katikar',          room: '',       color: 'amber',   aiMatched: false, ratings: [], updatedAt: Date.now() },
+                { id: 'sub-moraled', className: 'MORAL ED', teacherName: 'Ms Moustafa',         room: '',       color: 'crimson', aiMatched: false, ratings: [], updatedAt: Date.now() }
+            ];
+        }
+
+        // Exact Week 1 & Week 2 timetable grids from user screenshots
+        function createDefaultTimetable() {
+            return {
+                week1: {
+                    Monday:    { HR: 'sub-hr', L1: 'sub-sci',   L2: 'sub-maths', L3: 'sub-drama', L4: 'sub-fre',     L5: 'sub-enga',    L6: 'sub-dd',   L7: 'sub-phe' },
+                    Tuesday:   { HR: 'sub-hr', L1: 'sub-music', L2: 'sub-arbb',  L3: 'sub-sci',   L4: 'sub-islamic', L5: 'sub-enga',    L6: 'sub-dd',   L7: 'sub-is' },
+                    Wednesday: { HR: 'sub-hr', L1: 'sub-is',    L2: 'sub-fre',   L3: 'sub-vart',  L4: 'sub-sci',     L5: 'sub-islamic', L6: 'sub-enga', L7: 'sub-maths' },
+                    Thursday:  { HR: 'sub-hr', L1: 'sub-enga',  L2: 'sub-maths', L3: 'sub-arbb',  L4: 'sub-islamic', L5: 'sub-fre',     L6: 'sub-phe',  L7: 'sub-sci' },
+                    Friday:    { HR: 'sub-hr', L1: 'sub-is',    L2: 'sub-arbb',  L3: 'sub-maths', L4: 'sub-hr',      L5: null,          L6: null,       L7: null }
+                },
+                week2: {
+                    Monday:    { HR: 'sub-hr', L1: 'sub-pd',      L2: 'sub-enga',  L3: 'sub-arbb',    L4: 'sub-fre',  L5: 'sub-music', L6: 'sub-is',    L7: 'sub-maths' },
+                    Tuesday:   { HR: 'sub-hr', L1: 'sub-pd',      L2: 'sub-is',    L3: 'sub-moraled', L4: 'sub-sci',  L5: 'sub-maths', L6: 'sub-enga',  L7: 'sub-fre' },
+                    Wednesday: { HR: 'sub-hr', L1: 'sub-is',      L2: 'sub-maths', L3: 'sub-phe',     L4: 'sub-vart', L5: 'sub-enga',  L6: 'sub-sci',   L7: 'sub-islamic' },
+                    Thursday:  { HR: 'sub-hr', L1: 'sub-phe',     L2: 'sub-pd',    L3: 'sub-dd',      L4: 'sub-arbb', L5: 'sub-enga',  L6: 'sub-maths', L7: 'sub-sci' },
+                    Friday:    { HR: 'sub-hr', L1: 'sub-moraled', L2: 'sub-fre',   L3: 'sub-drama',   L4: 'sub-arbb', L5: null,        L6: null,        L7: null }
+                }
+            };
+        }
+
+        // --- App State ---
+        let state = {
+            subjects: [],
+            periods: [],
+            timetable: { week1: {}, week2: {} }
+        };
+
+        let selectedRating = 5;
+        let selectedDay = getTodayWeekday();
+        let activeMainTab = 'schedule'; // 'schedule' | 'subjects'
+        let activeWeekView = '1'; // '1' | '2' | 'both'
+        let currentSort = 'worst';
+        let currentLiveMatch = null;
+        let expandedCardIds = new Set();
+        let pendingConfirmAction = null;
+        let activeSlotContext = null; // { weekKey, day, periodId }
+
+        function getTodayWeekday() {
+            const dayIdx = new Date().getDay(); // 0=Sun, 1=Mon ... 5=Fri, 6=Sat
+            if (dayIdx >= 1 && dayIdx <= 5) {
+                return DAYS[dayIdx - 1];
+            }
+            return 'Monday';
+        }
+
+        // --- Storage Persistence ---
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.subjects) && parsed.timetable) {
+                        state = {
+                            subjects: parsed.subjects,
+                            periods: Array.isArray(parsed.periods) && parsed.periods.length ? parsed.periods : JSON.parse(JSON.stringify(DEFAULT_PERIODS)),
+                            timetable: parsed.timetable
+                        };
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to read schedule state:', err);
+            }
+            // Initialize with pre-loaded Week 1 & Week 2 timetable
+            state = {
+                subjects: createDefaultSubjects(),
+                periods: JSON.parse(JSON.stringify(DEFAULT_PERIODS)),
+                timetable: createDefaultTimetable()
+            };
+            saveState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('Failed to save state:', err);
+                showToast('Could not save to browser storage', 'error');
+            }
+        }
+
+        // --- Rating & Vibe Calculations ---
+        function getSubjectAverage(subject) {
+            if (!subject || !Array.isArray(subject.ratings) || subject.ratings.length === 0) return null;
+            const total = subject.ratings.reduce((acc, r) => acc + Number(r.score), 0);
+            return Number((total / subject.ratings.length).toFixed(1));
+        }
+
+        function getVibeLabel(score) {
+            if (score === null || isNaN(score)) {
+                return { label: 'Unrated', badgeClasses: 'bg-slate-100 text-slate-600' };
+            }
+            if (score <= 3.5) {
+                return { label: 'Brutal Grind', badgeClasses: 'bg-rose-100 text-rose-800' };
+            }
+            if (score <= 5.5) {
+                return { label: 'Tough Week', badgeClasses: 'bg-orange-100 text-orange-800' };
+            }
+            if (score <= 7.4) {
+                return { label: 'Balanced Vibe', badgeClasses: 'bg-amber-100 text-amber-800' };
+            }
+            if (score <= 8.9) {
+                return { label: 'Smooth Sailing', badgeClasses: 'bg-emerald-100 text-emerald-800' };
+            }
+            return { label: 'Elite Week', badgeClasses: 'bg-emerald-100 text-emerald-900' };
+        }
+
+        function computeWeekStats(weekKey, dayName) {
+            const weekGrid = state.timetable[weekKey] || {};
+            const teachingPeriods = state.periods.filter(p => !p.isBreak);
+
+            let weekSum = 0;
+            let weekRatedCount = 0;
+
+            let daySum = 0;
+            let dayRatedCount = 0;
+            const daySubjects = [];
+
+            DAYS.forEach(d => {
+                const daySlots = weekGrid[d] || {};
+                teachingPeriods.forEach(p => {
+                    const subId = daySlots[p.id];
+                    if (!subId) return;
+                    const sub = state.subjects.find(s => s.id === subId);
+                    if (!sub) return;
+
+                    const avg = getSubjectAverage(sub);
+                    if (avg !== null) {
+                        weekSum += avg;
+                        weekRatedCount++;
+                    }
+
+                    if (d === dayName) {
+                        daySubjects.push({ period: p.label, subject: sub, avg });
+                        if (avg !== null) {
+                            daySum += avg;
+                            dayRatedCount++;
+                        }
+                    }
+                });
+            });
+
+            return {
+                weekAvg: weekRatedCount > 0 ? Number((weekSum / weekRatedCount).toFixed(1)) : null,
+                weekRatedCount,
+                dayAvg: dayRatedCount > 0 ? Number((daySum / dayRatedCount).toFixed(1)) : null,
+                dayRatedCount,
+                dayTotalClasses: daySubjects.length,
+                daySubjects
+            };
+        }
+
+        // --- AI & Fuzzy Subject/Teacher Matching ---
+        const SUBJECT_ALIASES = {
+            'fre': 'french',
+            'french': 'french',
+            'eng': 'enga',
+            'english': 'enga',
+            'enga': 'enga',
+            'sci': 'science',
+            'science': 'science',
+            'math': 'maths',
+            'maths': 'maths',
+            'is': 'is',
+            'individualsandsocieties': 'is',
+            'humanities': 'is',
+            'arbb': 'arbb',
+            'arabic': 'arbb',
+            'arabicb': 'arbb',
+            'phe': 'phe',
+            'pe': 'phe',
+            'dd': 'dd',
+            'digitaldesign': 'dd',
+            'design': 'dd',
+            'vart': 'vart',
+            'visualart': 'vart',
+            'art': 'vart',
+            'pd': 'pd',
+            'moraled': 'moraled',
+            'moral': 'moraled',
+            'hr': 'homeroom',
+            'homeroom': 'homeroom'
+        };
+
+        function normalizeSubjectKey(str) {
+            const cleaned = str.toLowerCase().replace(/[^a-z0-9]/g, '');
+            return SUBJECT_ALIASES[cleaned] || cleaned;
+        }
+
+        function normalizeTeacherKey(str) {
+            return str
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, '')
+                .replace(/\b(mr|mrs|ms|miss|dr|prof|professor|teacher|coach)\b/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function levenshtein(a, b) {
+            if (a === b) return 0;
+            if (!a.length) return b.length;
+            if (!b.length) return a.length;
+            const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    const cost = b[i - 1] === a[j - 1] ? 0 : 1;
+                    matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function isSimilarTeacher(rawA, rawB) {
+            const a = normalizeTeacherKey(rawA);
+            const b = normalizeTeacherKey(rawB);
+            if (!a || !b) return false;
+            if (a === b) return true;
+            const aLast = a.split(' ').pop();
+            const bLast = b.split(' ').pop();
+            if (aLast.length >= 3 && (aLast === bLast || levenshtein(aLast, bLast) <= 1)) return true;
+            return levenshtein(a, b) <= 2;
+        }
+
+        function findLocalSubjectMatch(inputClass, inputTeacher) {
+            const cleanClass = inputClass.trim();
+            const cleanTeacher = inputTeacher.trim();
+            if (!cleanClass) return null;
+
+            const targetSubKey = normalizeSubjectKey(cleanClass);
+
+            // 1. Exact subject + teacher match
+            if (cleanTeacher) {
+                const fullMatch = state.subjects.find(s =>
+                    normalizeSubjectKey(s.className) === targetSubKey &&
+                    isSimilarTeacher(s.teacherName, cleanTeacher)
+                );
+                if (fullMatch) return fullMatch;
+            }
+
+            // 2. Subject alias match when teacher matches or is left partial
+            const subjectOnly = state.subjects.find(s =>
+                normalizeSubjectKey(s.className) === targetSubKey &&
+                (!cleanTeacher || isSimilarTeacher(s.teacherName, cleanTeacher))
+            );
+            if (subjectOnly) return subjectOnly;
+
+            // 3. Fuzzy edit distance match
+            return state.subjects.find(s => {
+                const sKey = normalizeSubjectKey(s.className);
+                const subClose = sKey.length >= 3 && levenshtein(sKey, targetSubKey) <= 1;
+                return subClose && (!cleanTeacher || isSimilarTeacher(s.teacherName, cleanTeacher));
+            }) || null;
+        }
+
+        async function resolveSubjectWithAI(rawClass, rawTeacher) {
+            // Match existing subjects locally; class and teacher details stay in this browser.
+            const localMatch = findLocalSubjectMatch(rawClass, rawTeacher);
+            if (localMatch) {
+                return {
+                    matchedExistingId: localMatch.id,
+                    standardizedClassName: localMatch.className,
+                    standardizedTeacherName: localMatch.teacherName,
+                    wasNormalizedOrMerged: true
+                };
+            }
+            return {
+                matchedExistingId: null,
+                standardizedClassName: rawClass.trim().toUpperCase(),
+                standardizedTeacherName: rawTeacher.trim(),
+                wasNormalizedOrMerged: false
+            };
+        }
+
+        // --- UI Rendering ---
+        function renderAll() {
+            renderDashboard();
+            renderQuickSubjectChips();
+            renderTimetableGrids();
+            renderSubjectsList();
+            document.getElementById('subjectCountPill').textContent = state.subjects.length;
+        }
+
+        function renderDashboard() {
+            // Update day selector pill highlight
+            document.querySelectorAll('.day-pill').forEach(btn => {
+                const isSelected = btn.dataset.day === selectedDay;
+                btn.className = isSelected
+                    ? 'day-pill px-2 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-2xs transition-all cursor-pointer'
+                    : 'day-pill px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer';
+            });
+
+            // Rated subjects only for Worst / Best cards
+            const ratedSubjects = state.subjects
+                .map(s => ({ subject: s, avg: getSubjectAverage(s) }))
+                .filter(item => item.avg !== null);
+
+            if (ratedSubjects.length === 0) {
+                document.getElementById('worstClassName').textContent = 'No ratings yet';
+                document.getElementById('worstTeacherName').querySelector('span').textContent = 'Rate a class below';
+                document.getElementById('worstScore').textContent = '-';
+                document.getElementById('worstNote').textContent = 'Lowest rated in your schedule';
+
+                document.getElementById('bestClassName').textContent = 'No ratings yet';
+                document.getElementById('bestTeacherName').querySelector('span').textContent = 'Rate a class below';
+                document.getElementById('bestScore').textContent = '-';
+                document.getElementById('bestNote').textContent = 'Highest rated in your schedule';
+            } else {
+                ratedSubjects.sort((a, b) => a.avg - b.avg);
+                const worst = ratedSubjects[0];
+                const best = ratedSubjects[ratedSubjects.length - 1];
+
+                document.getElementById('worstClassName').textContent = worst.subject.className;
+                document.getElementById('worstTeacherName').querySelector('span').textContent = worst.subject.teacherName;
+                document.getElementById('worstScore').textContent = worst.avg;
+                const worstNote = [...worst.subject.ratings].reverse().find(r => r.notes)?.notes;
+                document.getElementById('worstNote').textContent = worstNote
+                    ? `"${worstNote}"`
+                    : `${worst.subject.ratings.length} rating${worst.subject.ratings.length > 1 ? 's' : ''} recorded`;
+
+                document.getElementById('bestClassName').textContent = best.subject.className;
+                document.getElementById('bestTeacherName').querySelector('span').textContent = best.subject.teacherName;
+                document.getElementById('bestScore').textContent = best.avg;
+                const bestNote = [...best.subject.ratings].reverse().find(r => r.notes)?.notes;
+                document.getElementById('bestNote').textContent = bestNote
+                    ? `"${bestNote}"`
+                    : `${best.subject.ratings.length} rating${best.subject.ratings.length > 1 ? 's' : ''} recorded`;
+            }
+
+            // Compute Week 1 and Week 2 stats + Current Day stats
+            const w1 = computeWeekStats('week1', selectedDay);
+            const w2 = computeWeekStats('week2', selectedDay);
+
+            const w1Vibe = getVibeLabel(w1.weekAvg);
+            document.getElementById('w1VibeBadge').textContent = w1Vibe.label;
+            document.getElementById('w1VibeBadge').className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${w1Vibe.badgeClasses}`;
+            document.getElementById('w1AvgScore').textContent = w1.weekAvg !== null ? w1.weekAvg : '-';
+            document.getElementById('w1DayLabel').textContent = `${selectedDay} Vibe`;
+            document.getElementById('w1DayScore').textContent = w1.dayAvg !== null ? w1.dayAvg : '-';
+            document.getElementById('w1DaySummary').textContent = w1.dayRatedCount > 0
+                ? `${selectedDay}: ${w1.dayRatedCount}/${w1.dayTotalClasses} classes rated (${w1.daySubjects.filter(x => x.avg !== null).map(x => `${x.subject.className} ${x.avg}`).join(', ')})`
+                : `${selectedDay} has ${w1.dayTotalClasses} classes — rate them to see today's vibe`;
+
+            const w2Vibe = getVibeLabel(w2.weekAvg);
+            document.getElementById('w2VibeBadge').textContent = w2Vibe.label;
+            document.getElementById('w2VibeBadge').className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${w2Vibe.badgeClasses}`;
+            document.getElementById('w2AvgScore').textContent = w2.weekAvg !== null ? w2.weekAvg : '-';
+            document.getElementById('w2DayLabel').textContent = `${selectedDay} Vibe`;
+            document.getElementById('w2DayScore').textContent = w2.dayAvg !== null ? w2.dayAvg : '-';
+            document.getElementById('w2DaySummary').textContent = w2.dayRatedCount > 0
+                ? `${selectedDay}: ${w2.dayRatedCount}/${w2.dayTotalClasses} classes rated (${w2.daySubjects.filter(x => x.avg !== null).map(x => `${x.subject.className} ${x.avg}`).join(', ')})`
+                : `${selectedDay} has ${w2.dayTotalClasses} classes — rate them to see today's vibe`;
+        }
+
+        function renderQuickSubjectChips() {
+            const container = document.getElementById('quickSubjectChips');
+            container.innerHTML = '';
+            state.subjects.forEach(sub => {
+                const theme = COLOR_THEMES[sub.color] || COLOR_THEMES.indigo;
+                const avg = getSubjectAverage(sub);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/80 transition-colors cursor-pointer';
+                btn.innerHTML = `
+                    <span class="w-2 h-2 rounded-full ${theme.dot}"></span>
+                    <span>${escapeHTML(sub.className)}</span>
+                    ${avg !== null ? `<span class="text-[10px] font-extrabold text-indigo-600">${avg}</span>` : ''}
+                `;
+                btn.addEventListener('click', () => {
+                    document.getElementById('className').value = sub.className;
+                    document.getElementById('teacherName').value = sub.teacherName;
+                    updateLiveMatchSuggestion();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderTimetableGrids() {
+            const container = document.getElementById('timetableGridsContainer');
+            container.innerHTML = '';
+
+            const weeksToRender = activeWeekView === 'both' ? ['week1', 'week2'] : [`week${activeWeekView}`];
+
+            weeksToRender.forEach(weekKey => {
+                const weekNum = weekKey === 'week1' ? '1' : '2';
+                const stats = computeWeekStats(weekKey, selectedDay);
+                const vibe = getVibeLabel(stats.weekAvg);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bg-slate-900 rounded-2xl border border-slate-800 shadow-md overflow-hidden';
+
+                // Header bar inside dark timetable card
+                let html = `
+                    <div class="px-4 py-3 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider ${weekNum === '1' ? 'bg-indigo-600 text-white' : 'bg-violet-600 text-white'}">
+                                Week ${weekNum}
+                            </span>
+                            <span class="text-xs font-bold text-slate-300">
+                                Weekly Avg: <strong class="text-white">${stats.weekAvg !== null ? stats.weekAvg + '/10' : 'Unrated'}</strong>
+                            </span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${vibe.badgeClasses}">${vibe.label}</span>
+                        </div>
+                        <div class="text-xs text-slate-400">
+                            ${selectedDay}: <strong class="text-amber-400">${stats.dayAvg !== null ? stats.dayAvg + '/10' : 'Unrated'}</strong>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[680px] border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-slate-800 bg-slate-950/40 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    <th class="py-2.5 px-3 w-28">Period</th>
+                                    ${DAYS.map(d => `
+                                        <th class="py-2.5 px-2 text-center ${d === selectedDay ? 'text-amber-400 bg-amber-500/10' : ''}">
+                                            ${d}
+                                        </th>
+                                    `).join('')}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/80 text-xs">
+                `;
+
+                state.periods.forEach(period => {
+                    if (period.isBreak) {
+                        html += `
+                            <tr class="bg-slate-800/40">
+                                <td class="py-2 px-3 border-r border-slate-800">
+                                    <div class="font-extrabold text-slate-300">${escapeHTML(period.label)}</div>
+                                    <div class="text-[10px] text-slate-500">${escapeHTML(period.time)}</div>
+                                </td>
+                                <td colspan="5" class="py-2 px-3 text-center italic font-semibold text-slate-400">
+                                    ${escapeHTML(period.breakLabel || 'Break')}
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    html += `
+                        <tr>
+                            <td class="py-2 px-3 border-r border-slate-800 bg-slate-950/30">
+                                <div class="font-extrabold text-slate-200">${escapeHTML(period.label)}</div>
+                                <div class="text-[10px] text-slate-500 leading-tight">${escapeHTML(period.time)}</div>
+                            </td>
+                    `;
+
+                    DAYS.forEach(day => {
+                        const subId = state.timetable[weekKey]?.[day]?.[period.id] || null;
+                        const sub = subId ? state.subjects.find(s => s.id === subId) : null;
+                        const isTodayCol = day === selectedDay;
+
+                        if (!sub) {
+                            html += `
+                                <td class="p-1.5 ${isTodayCol ? 'bg-amber-500/5' : ''}">
+                                    <button type="button" data-slot-week="${weekKey}" data-slot-day="${day}" data-slot-period="${period.id}"
+                                        class="w-full h-16 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-dashed border-slate-700 text-slate-500 hover:text-slate-300 flex flex-col items-center justify-center transition-all cursor-pointer">
+                                        <span class="font-bold">—</span>
+                                        <span class="text-[9px] uppercase tracking-wider mt-0.5">Assign</span>
+                                    </button>
+                                </td>
+                            `;
+                        } else {
+                            const theme = COLOR_THEMES[sub.color] || COLOR_THEMES.indigo;
+                            const avg = getSubjectAverage(sub);
+                            html += `
+                                <td class="p-1.5 ${isTodayCol ? 'bg-amber-500/5' : ''}">
+                                    <button type="button" data-slot-week="${weekKey}" data-slot-day="${day}" data-slot-period="${period.id}"
+                                        class="w-full h-16 px-2 py-1.5 rounded-xl ${theme.bg} hover:brightness-110 border ${theme.border} ${isTodayCol ? 'ring-2 ring-amber-400/70' : ''} flex flex-col items-center justify-center text-center relative transition-all cursor-pointer group">
+                                        ${avg !== null ? `
+                                            <span class="absolute top-1 right-1.5 px-1.5 py-0.2 rounded-md text-[10px] font-black bg-black/40 text-white">
+                                                ${avg}
+                                            </span>
+                                        ` : ''}
+                                        <span class="font-extrabold text-xs ${theme.text} leading-tight truncate max-w-full pr-4">${escapeHTML(sub.className)}</span>
+                                        <span class="text-[10px] ${theme.sub} leading-tight truncate max-w-full mt-0.5">${escapeHTML(sub.teacherName)}</span>
+                                        ${sub.room ? `<span class="text-[9px] font-bold text-white/75 leading-none mt-0.5">${escapeHTML(sub.room)}</span>` : ''}
+                                    </button>
+                                </td>
+                            `;
+                        }
+                    });
+
+                    html += `</tr>`;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                wrapper.innerHTML = html;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function renderSubjectsList() {
+            const container = document.getElementById('classesList');
+            container.innerHTML = '';
+
+            if (state.subjects.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+                        <p class="text-sm font-bold text-slate-700">No subjects yet</p>
+                        <p class="text-xs text-slate-500 mt-1">Click "+ New Subject" at the top to add your classes.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const ratedAverages = state.subjects.map(s => getSubjectAverage(s)).filter(v => v !== null);
+            const lowestAvg = ratedAverages.length > 0 ? Math.min(...ratedAverages) : null;
+
+            const sorted = [...state.subjects].sort((a, b) => {
+                const avgA = getSubjectAverage(a);
+                const avgB = getSubjectAverage(b);
+                if (currentSort === 'worst') {
+                    if (avgA === null && avgB === null) return a.className.localeCompare(b.className);
+                    if (avgA === null) return 1;
+                    if (avgB === null) return -1;
+                    return avgA - avgB;
+                }
+                if (currentSort === 'best') {
+                    if (avgA === null && avgB === null) return a.className.localeCompare(b.className);
+                    if (avgA === null) return 1;
+                    if (avgB === null) return -1;
+                    return avgB - avgA;
+                }
+                if (currentSort === 'unrated_first') {
+                    if (avgA === null && avgB !== null) return -1;
+                    if (avgA !== null && avgB === null) return 1;
+                    return a.className.localeCompare(b.className);
+                }
+                return a.className.localeCompare(b.className);
+            });
+
+            sorted.forEach(sub => {
+                const avg = getSubjectAverage(sub);
+                const theme = COLOR_THEMES[sub.color] || COLOR_THEMES.indigo;
+                const isWorst = avg !== null && avg === lowestAvg;
+                const isExpanded = expandedCardIds.has(sub.id);
+                const ratingCount = sub.ratings.length;
+
+                let pillBg = 'bg-slate-100 text-slate-500';
+                if (avg !== null) {
+                    if (avg <= 4) pillBg = 'bg-rose-600 text-white';
+                    else if (avg <= 7) pillBg = 'bg-amber-500 text-white';
+                    else pillBg = 'bg-emerald-600 text-white';
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-sm transition-all';
+
+                const historyHTML = isExpanded && ratingCount > 0 ? `
+                    <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Rating History (${ratingCount})</div>
+                        ${sub.ratings.map(r => `
+                            <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl text-xs">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="font-extrabold px-2 py-0.5 rounded-md ${r.score <= 4 ? 'bg-rose-100 text-rose-800' : r.score <= 7 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                                        ${r.score}/10
+                                    </span>
+                                    <span class="text-slate-600 truncate">${r.notes ? escapeHTML(r.notes) : '<span class="italic text-slate-400">No note</span>'}</span>
+                                </div>
+                                <button type="button" data-action="delete-rating" data-sub-id="${sub.id}" data-rating-id="${r.id}"
+                                    class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Remove this rating">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                            <div class="w-12 h-12 rounded-2xl ${pillBg} flex flex-col items-center justify-center shrink-0">
+                                <span class="text-lg font-black leading-none">${avg !== null ? avg : '—'}</span>
+                                <span class="text-[9px] font-bold uppercase opacity-80 mt-0.5">${avg !== null ? '/ 10' : 'NEW'}</span>
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full ${theme.dot}"></span>
+                                    <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHTML(sub.className)}</h4>
+                                    ${isWorst ? `
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-100 text-rose-700">
+                                            <i class="fa-solid fa-fire"></i> Worst Rated
+                                        </span>
+                                    ` : ''}
+                                    ${sub.aiMatched || ratingCount > 1 ? `
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700">
+                                            <i class="fa-solid fa-sparkles"></i> ${ratingCount}x Merged
+                                        </span>
+                                    ` : ''}
+                                </div>
+                                <p class="text-xs font-medium text-slate-500 mt-0.5 truncate">
+                                    ${escapeHTML(sub.teacherName)} ${sub.room ? `• ${escapeHTML(sub.room)}` : ''}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" data-action="quick-rate" data-sub-id="${sub.id}" title="Rate this subject"
+                                class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors cursor-pointer">
+                                Rate
+                            </button>
+                            ${ratingCount > 0 ? `
+                                <button type="button" data-action="toggle-history" data-sub-id="${sub.id}" title="Show rating history"
+                                    class="w-8 h-8 rounded-xl text-slate-500 hover:bg-slate-100 flex items-center justify-center cursor-pointer">
+                                    <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-xs"></i>
+                                </button>
+                            ` : ''}
+                            <button type="button" data-action="edit-subject" data-sub-id="${sub.id}" title="Customize subject name, teacher & color"
+                                class="w-8 h-8 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button type="button" data-action="delete-subject" data-sub-id="${sub.id}" title="Delete subject"
+                                class="w-8 h-8 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    ${historyHTML}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- Rating Form & Live Matching ---
+        function buildRatingButtons() {
+            const container = document.getElementById('ratingButtonsContainer');
+            container.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = i;
+                btn.dataset.score = i;
+                btn.className = 'rating-btn h-9 rounded-xl font-extrabold text-xs border transition-all cursor-pointer';
+                btn.addEventListener('click', () => setRatingSelection(i));
+                container.appendChild(btn);
+            }
+        }
+
+        function setRatingSelection(score) {
+            selectedRating = Number(score);
+            document.getElementById('ratingValue').value = selectedRating;
+
+            document.querySelectorAll('.rating-btn').forEach(btn => {
+                const s = Number(btn.dataset.score);
+                const active = s === selectedRating;
+                btn.className = 'rating-btn h-9 rounded-xl font-extrabold text-xs border transition-all cursor-pointer';
+                if (active) {
+                    if (s <= 4) btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600', 'scale-105');
+                    else if (s <= 7) btn.classList.add('bg-amber-500', 'text-white', 'border-amber-500', 'scale-105');
+                    else btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600', 'scale-105');
+                } else {
+                    btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200', 'hover:bg-slate-100');
+                }
+            });
+
+            const badge = document.getElementById('selectedRatingBadge');
+            const label = selectedRating <= 2 ? 'Brutal' : selectedRating <= 4 ? 'Rough' : selectedRating <= 7 ? 'Average' : selectedRating <= 9 ? 'Great' : 'Elite';
+            badge.textContent = `${selectedRating} / 10 — ${label}`;
+            badge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                selectedRating <= 4 ? 'bg-rose-100 text-rose-800' : selectedRating <= 7 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+            }`;
+        }
+
+        function updateLiveMatchSuggestion() {
+            const c = document.getElementById('className').value.trim();
+            const t = document.getElementById('teacherName').value.trim();
+            const banner = document.getElementById('liveMatchBanner');
+
+            if (!c) {
+                currentLiveMatch = null;
+                banner.classList.add('hidden');
+                return;
+            }
+
+            const match = findLocalSubjectMatch(c, t);
+            if (match && (match.className.toLowerCase() !== c.toLowerCase() || match.teacherName.toLowerCase() !== t.toLowerCase())) {
+                currentLiveMatch = match;
+                document.getElementById('liveMatchText').innerHTML =
+                    `Maps to <strong class="text-slate-900">${escapeHTML(match.className)}</strong> (${escapeHTML(match.teacherName)})`;
+                banner.classList.remove('hidden');
+            } else {
+                currentLiveMatch = null;
+                banner.classList.add('hidden');
+            }
+        }
+
+        async function handleRatingSubmit(e) {
+            e.preventDefault();
+            const rawClass = document.getElementById('className').value.trim();
+            const rawTeacher = document.getElementById('teacherName').value.trim();
+            const score = Number(document.getElementById('ratingValue').value);
+            const notes = document.getElementById('classNotes').value.trim();
+
+            if (!rawClass || !rawTeacher) {
+                showToast('Please enter both class and teacher name.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            const icon = document.getElementById('submitBtnIcon');
+            const text = document.getElementById('submitBtnText');
+            btn.disabled = true;
+            icon.className = 'fa-solid fa-spinner fa-spin';
+            text.textContent = 'AI Matching...';
+
+            try {
+                const resolved = await resolveSubjectWithAI(rawClass, rawTeacher);
+                const newRating = {
+                    id: 'r-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                    score,
+                    notes,
+                    createdAt: Date.now()
+                };
+
+                if (resolved.matchedExistingId) {
+                    const target = state.subjects.find(s => s.id === resolved.matchedExistingId);
+                    if (target) {
+                        target.ratings.push(newRating);
+                        if (target.ratings.length > 1 || resolved.wasNormalizedOrMerged) {
+                            target.aiMatched = true;
+                        }
+                        target.updatedAt = Date.now();
+                        expandedCardIds.add(target.id);
+                        showToast(`Added ${score}/10 to ${target.className} (Avg: ${getSubjectAverage(target)}/10)`);
+                    }
+                } else {
+                    const newSub = {
+                        id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                        className: resolved.standardizedClassName,
+                        teacherName: resolved.standardizedTeacherName,
+                        room: '',
+                        color: 'indigo',
+                        aiMatched: resolved.wasNormalizedOrMerged,
+                        ratings: [newRating],
+                        updatedAt: Date.now()
+                    };
+                    state.subjects.push(newSub);
+                    showToast(`Created & rated ${newSub.className} (${score}/10)`);
+                }
+
+                document.getElementById('ratingForm').reset();
+                document.getElementById('liveMatchBanner').classList.add('hidden');
+                currentLiveMatch = null;
+                setRatingSelection(5);
+                saveState();
+                renderAll();
+            } finally {
+                btn.disabled = false;
+                icon.className = 'fa-solid fa-sparkles';
+                text.textContent = 'AI Match & Save Rating';
+            }
+        }
+
+        // --- Timetable Slot Customization Modal ---
+        function openSlotModal(weekKey, day, periodId) {
+            activeSlotContext = { weekKey, day, periodId };
+            const weekLabel = weekKey === 'week1' ? 'Week 1' : 'Week 2';
+            document.getElementById('slotModalBadge').textContent = `${weekLabel} • ${day} • ${periodId}`;
+
+            const select = document.getElementById('slotSubjectSelect');
+            const currentSubId = state.timetable[weekKey]?.[day]?.[periodId] || '';
+
+            select.innerHTML = `<option value="">— Free Period / Empty —</option>` +
+                state.subjects.map(s => `<option value="${s.id}" ${s.id === currentSubId ? 'selected' : ''}>${escapeHTML(s.className)} (${escapeHTML(s.teacherName)})</option>`).join('');
+
+            const modal = document.getElementById('slotModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSlotModal() {
+            const modal = document.getElementById('slotModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeSlotContext = null;
+        }
+
+        // --- Custom Subject Create/Edit Modal ---
+        function buildColorPicker() {
+            const grid = document.getElementById('colorPickerGrid');
+            grid.innerHTML = '';
+            Object.entries(COLOR_THEMES).forEach(([key, theme]) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.colorKey = key;
+                btn.title = theme.label;
+                btn.className = `color-swatch h-9 rounded-xl ${theme.bg} border-2 border-transparent flex items-center justify-center text-white text-xs cursor-pointer transition-transform`;
+                btn.addEventListener('click', () => selectColorSwatch(key));
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectColorSwatch(colorKey) {
+            document.getElementById('customSubjectColor').value = colorKey;
+            document.querySelectorAll('.color-swatch').forEach(btn => {
+                const isSelected = btn.dataset.colorKey === colorKey;
+                btn.innerHTML = isSelected ? '<i class="fa-solid fa-check"></i>' : '';
+                btn.classList.toggle('ring-2', isSelected);
+                btn.classList.toggle('ring-slate-900', isSelected);
+                btn.classList.toggle('scale-105', isSelected);
+            });
+        }
+
+        function openSubjectModal(subjectToEdit = null) {
+            const modal = document.getElementById('subjectModal');
+            if (subjectToEdit) {
+                document.getElementById('subjectModalTitle').textContent = 'Customize Subject';
+                document.getElementById('customSubjectId').value = subjectToEdit.id;
+                document.getElementById('customSubjectName').value = subjectToEdit.className;
+                document.getElementById('customSubjectTeacher').value = subjectToEdit.teacherName;
+                document.getElementById('customSubjectRoom').value = subjectToEdit.room || '';
+                selectColorSwatch(subjectToEdit.color || 'indigo');
+            } else {
+                document.getElementById('subjectModalTitle').textContent = 'Create Custom Subject';
+                document.getElementById('customSubjectId').value = '';
+                document.getElementById('customSubjectForm').reset();
+                selectColorSwatch('indigo');
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('customSubjectName').focus();
+        }
+
+        function closeSubjectModal() {
+            const modal = document.getElementById('subjectModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleCustomSubjectSave(e) {
+            e.preventDefault();
+            const id = document.getElementById('customSubjectId').value;
+            const className = document.getElementById('customSubjectName').value.trim();
+            const teacherName = document.getElementById('customSubjectTeacher').value.trim();
+            const room = document.getElementById('customSubjectRoom').value.trim();
+            const color = document.getElementById('customSubjectColor').value || 'indigo';
+
+            if (!className || !teacherName) return;
+
+            if (id) {
+                const target = state.subjects.find(s => s.id === id);
+                if (target) {
+                    target.className = className;
+                    target.teacherName = teacherName;
+                    target.room = room;
+                    target.color = color;
+                    showToast(`Updated ${className}`);
+                }
+            } else {
+                const newSub = {
+                    id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                    className,
+                    teacherName,
+                    room,
+                    color,
+                    aiMatched: false,
+                    ratings: [],
+                    updatedAt: Date.now()
+                };
+                state.subjects.push(newSub);
+                // If opened from slot modal, auto-select it
+                if (activeSlotContext) {
+                    const select = document.getElementById('slotSubjectSelect');
+                    select.innerHTML += `<option value="${newSub.id}" selected>${escapeHTML(newSub.className)} (${escapeHTML(newSub.teacherName)})</option>`;
+                    select.value = newSub.id;
+                }
+                showToast(`Created ${className}`);
+            }
+
+            closeSubjectModal();
+            saveState();
+            renderAll();
+        }
+
+        // --- Period Times Editor Modal ---
+        function openPeriodsModal() {
+            const list = document.getElementById('periodsEditorList');
+            list.innerHTML = state.periods.map((p, idx) => `
+                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200/80">
+                    <div class="col-span-3">
+                        <input type="text" data-period-idx="${idx}" data-field="label" value="${escapeHTML(p.label)}"
+                            class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900">
+                    </div>
+                    <div class="col-span-9">
+                        <input type="text" data-period-idx="${idx}" data-field="time" value="${escapeHTML(p.time)}"
+                            class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700">
+                    </div>
+                </div>
+            `).join('');
+
+            const modal = document.getElementById('periodsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePeriodsModal() {
+            const modal = document.getElementById('periodsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- Utilities ---
+        function openConfirmModal(title, message, confirmText, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('modalConfirmBtn').textContent = confirmText;
+            pendingConfirmAction = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        let toastTimer = null;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            document.getElementById('toastIcon').className = type === 'error'
+                ? 'fa-solid fa-circle-exclamation text-rose-400'
+                : 'fa-solid fa-circle-check text-emerald-400';
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2600);
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // --- Event Listeners ---
+        function attachEventListeners() {
+            // Day selector pills
+            document.querySelectorAll('.day-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedDay = btn.dataset.day;
+                    renderDashboard();
+                    renderTimetableGrids();
+                });
+            });
+
+            // Main Tabs (Timetable vs Subjects & Rankings)
+            const tabScheduleBtn = document.getElementById('tabScheduleBtn');
+            const tabSubjectsBtn = document.getElementById('tabSubjectsBtn');
+            const timetableView = document.getElementById('timetableView');
+            const subjectsView = document.getElementById('subjectsView');
+            const weekToggleGroup = document.getElementById('weekToggleGroup');
+
+            tabScheduleBtn.addEventListener('click', () => {
+                activeMainTab = 'schedule';
+                tabScheduleBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-xs cursor-pointer';
+                tabSubjectsBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100 cursor-pointer';
+                timetableView.classList.remove('hidden');
+                subjectsView.classList.add('hidden');
+                weekToggleGroup.classList.remove('hidden');
+            });
+
+            tabSubjectsBtn.addEventListener('click', () => {
+                activeMainTab = 'subjects';
+                tabSubjectsBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-xs cursor-pointer';
+                tabScheduleBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100 cursor-pointer';
+                subjectsView.classList.remove('hidden');
+                timetableView.classList.add('hidden');
+                weekToggleGroup.classList.add('hidden');
+            });
+
+            // Week 1 / Week 2 / Side-by-Side toggle
+            document.querySelectorAll('.week-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeWeekView = btn.dataset.week;
+                    document.querySelectorAll('.week-tab-btn').forEach(b => {
+                        const active = b.dataset.week === activeWeekView;
+                        b.className = active
+                            ? 'week-tab-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-all bg-white text-indigo-700 shadow-2xs cursor-pointer'
+                            : 'week-tab-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+                    });
+                    renderTimetableGrids();
+                });
+            });
+
+            // Rating Form & Live AI Match
+            document.getElementById('ratingForm').addEventListener('submit', handleRatingSubmit);
+            document.getElementById('className').addEventListener('input', updateLiveMatchSuggestion);
+            document.getElementById('teacherName').addEventListener('input', updateLiveMatchSuggestion);
+            document.getElementById('applySuggestionBtn').addEventListener('click', () => {
+                if (!currentLiveMatch) return;
+                document.getElementById('className').value = currentLiveMatch.className;
+                document.getElementById('teacherName').value = currentLiveMatch.teacherName;
+                updateLiveMatchSuggestion();
+            });
+
+            // Timetable Slot Clicks
+            document.getElementById('timetableGridsContainer').addEventListener('click', (e) => {
+                const cellBtn = e.target.closest('button[data-slot-week]');
+                if (!cellBtn) return;
+                openSlotModal(cellBtn.dataset.slotWeek, cellBtn.dataset.slotDay, cellBtn.dataset.slotPeriod);
+            });
+
+            // Slot Modal Actions
+            document.getElementById('closeSlotModalBtn').addEventListener('click', closeSlotModal);
+            document.getElementById('cancelSlotModalBtn').addEventListener('click', closeSlotModal);
+            document.getElementById('saveSlotModalBtn').addEventListener('click', () => {
+                if (!activeSlotContext) return;
+                const { weekKey, day, periodId } = activeSlotContext;
+                const chosenSubId = document.getElementById('slotSubjectSelect').value || null;
+                if (!state.timetable[weekKey]) state.timetable[weekKey] = {};
+                if (!state.timetable[weekKey][day]) state.timetable[weekKey][day] = {};
+                state.timetable[weekKey][day][periodId] = chosenSubId;
+                closeSlotModal();
+                saveState();
+                renderAll();
+                showToast('Updated timetable period!');
+            });
+
+            document.getElementById('slotCreateSubjectBtn').addEventListener('click', () => {
+                openSubjectModal(null);
+            });
+
+            document.getElementById('slotQuickRateBtn').addEventListener('click', () => {
+                const chosenSubId = document.getElementById('slotSubjectSelect').value;
+                const sub = state.subjects.find(s => s.id === chosenSubId);
+                closeSlotModal();
+                if (sub) {
+                    document.getElementById('className').value = sub.className;
+                    document.getElementById('teacherName').value = sub.teacherName;
+                    updateLiveMatchSuggestion();
+                    document.getElementById('ratingForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    showToast('Select a subject first to rate it.', 'error');
+                }
+            });
+
+            // Custom Subject Modal Actions
+            document.getElementById('openCustomSubjectBtn').addEventListener('click', () => openSubjectModal(null));
+            document.getElementById('quickAddSubjectLink').addEventListener('click', () => openSubjectModal(null));
+            document.getElementById('closeSubjectModalBtn').addEventListener('click', closeSubjectModal);
+            document.getElementById('cancelSubjectModalBtn').addEventListener('click', closeSubjectModal);
+            document.getElementById('customSubjectForm').addEventListener('submit', handleCustomSubjectSave);
+
+            // Period Times Modal Actions
+            document.getElementById('managePeriodsBtn').addEventListener('click', openPeriodsModal);
+            document.getElementById('closePeriodsModalBtn').addEventListener('click', closePeriodsModal);
+            document.getElementById('cancelPeriodsModalBtn').addEventListener('click', closePeriodsModal);
+            document.getElementById('savePeriodsModalBtn').addEventListener('click', () => {
+                document.querySelectorAll('#periodsEditorList input').forEach(inp => {
+                    const idx = Number(inp.dataset.periodIdx);
+                    const field = inp.dataset.field;
+                    if (state.periods[idx] && inp.value.trim()) {
+                        state.periods[idx][field] = inp.value.trim();
+                    }
+                });
+                closePeriodsModal();
+                saveState();
+                renderTimetableGrids();
+                showToast('Period times updated!');
+            });
+
+            // Subjects List Actions
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                renderSubjectsList();
+            });
+
+            document.getElementById('classesList').addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const action = btn.dataset.action;
+                const subId = btn.dataset.subId;
+                const sub = state.subjects.find(s => s.id === subId);
+                if (!sub) return;
+
+                if (action === 'quick-rate') {
+                    document.getElementById('className').value = sub.className;
+                    document.getElementById('teacherName').value = sub.teacherName;
+                    updateLiveMatchSuggestion();
+                    document.getElementById('ratingForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else if (action === 'toggle-history') {
+                    if (expandedCardIds.has(subId)) expandedCardIds.delete(subId);
+                    else expandedCardIds.add(subId);
+                    renderSubjectsList();
+                } else if (action === 'edit-subject') {
+                    openSubjectModal(sub);
+                } else if (action === 'delete-subject') {
+                    openConfirmModal(
+                        `Delete ${sub.className}?`,
+                        'This will remove the subject and clear it from any Week 1 or Week 2 timetable slots.',
+                        'Delete Subject',
+                        () => {
+                            state.subjects = state.subjects.filter(s => s.id !== subId);
+                            ['week1', 'week2'].forEach(wk => {
+                                DAYS.forEach(d => {
+                                    Object.keys(state.timetable[wk][d] || {}).forEach(pId => {
+                                        if (state.timetable[wk][d][pId] === subId) {
+                                            state.timetable[wk][d][pId] = null;
+                                        }
+                                    });
+                                });
+                            });
+                            saveState();
+                            renderAll();
+                            showToast(`Deleted ${sub.className}`);
+                        }
+                    );
+                } else if (action === 'delete-rating') {
+                    const rId = btn.dataset.ratingId;
+                    sub.ratings = sub.ratings.filter(r => r.id !== rId);
+                    saveState();
+                    renderAll();
+                    showToast('Removed rating');
+                }
+            });
+
+            // Header Reset & Clear Actions
+            document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+                openConfirmModal(
+                    'Reset to Default Week 1 & 2 Schedule?',
+                    'This restores all 15 original classes and your Week 1 & Week 2 timetable slots (and clears ratings).',
+                    'Reset Schedule',
+                    () => {
+                        state = {
+                            subjects: createDefaultSubjects(),
+                            periods: JSON.parse(JSON.stringify(DEFAULT_PERIODS)),
+                            timetable: createDefaultTimetable()
+                        };
+                        saveState();
+                        renderAll();
+                        showToast('Restored default Week 1 & Week 2 schedule!');
+                    }
+                );
+            });
+
+            document.getElementById('clearAllBtn').addEventListener('click', () => {
+                openConfirmModal(
+                    'Clear all class ratings?',
+                    'This clears your 1–10 ratings while keeping your customized subjects and Week 1 & Week 2 timetable intact.',
+                    'Clear Ratings',
+                    () => {
+                        state.subjects.forEach(s => {
+                            s.ratings = [];
+                            s.aiMatched = false;
+                        });
+                        saveState();
+                        renderAll();
+                        showToast('Cleared all ratings');
+                    }
+                );
+            });
+
+            // Confirm Modal Controls
+            document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+            document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+                if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+                closeConfirmModal();
+            });
+        }
+
+        // --- Bootstrap ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            buildRatingButtons();
+            buildColorPicker();
+            setRatingSelection(5);
+            attachEventListeners();
+            renderAll();
+        });
+    </script>
+    <script>
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      }
+    </script>
+</body>
+</html>
